@@ -68,3 +68,11 @@ data class RouteResponse(
 data class HiddenSitesResponse(
     @SerializedName("sites") val sites: List<HeritageSite>
 )
+
+data class ChatRequest(
+    @SerializedName("message") val message: String
+)
+
+data class ChatResponse(
+    @SerializedName("response") val response: String
+)

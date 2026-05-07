@@ -17,9 +17,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -100,7 +100,7 @@ fun HomeHubScreen(
                         CircularProgressIndicator(color = AccentGold)
                     }
                 } else if (uiState.stamps.isEmpty()) {
-                    // ADVENTURE CARD (Empty State)
+                    // FLAGSHIP UX: Adventure Card (Empty State)
                     AdventureCard { navController.navigate(VirasatRoutes.WAYFINDER) }
                 } else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -116,7 +116,7 @@ fun HomeHubScreen(
 
                 NavCard(title = "Wayfinder Radar", sub = "Geospatial Discovery", icon = Icons.Filled.Explore, color = TealBright) { navController.navigate(VirasatRoutes.WAYFINDER) }
                 NavCard(title = "Cipher Scanner", sub = "Unlock Secret Legends", icon = Icons.Filled.QrCodeScanner, color = AccentGold) { navController.navigate(VirasatRoutes.CIPHER_SCANNER) }
-                NavCard(title = "Bilingual Guide", sub = "Bilingual Narratives", icon = Icons.Filled.HistoryEdu, color = AccentGoldLight) { navController.navigate(VirasatRoutes.VOICE_GUIDE) }
+                NavCard(title = "Bilingual Guide", sub = "Heritage Narratives", icon = Icons.Filled.HistoryEdu, color = AccentGoldLight) { navController.navigate(VirasatRoutes.VOICE_GUIDE) }
             }
         }
     }
@@ -130,24 +130,26 @@ fun AdventureCard(onStart: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = Terracotta.copy(alpha = 0.15f)),
         border = androidx.compose.foundation.BorderStroke(1.dp, Terracotta.copy(alpha = 0.3f))
     ) {
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Your Heritage Collection is empty! 🏺", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "Explore the Wayfinder Radar or scan a Heritage Cipher to unlock your first stamp and secret legend.",
+                "Explore the Wayfinder Radar to unlock your first legend and add it to your digital passport.",
                 color = TextSecondary,
                 fontSize = 13.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center,
+                lineHeight = 18.sp
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onStart,
                 colors = ButtonDefaults.buttonColors(containerColor = Terracotta),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(48.dp)
             ) {
                 Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Start Expedition")
+                Text("Start Expedition", fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -1,8 +1,6 @@
 package com.masterrlabs.virasatnamma.data.remote
 
 import com.masterrlabs.virasatnamma.data.model.*
-import com.masterrlabs.virasatnamma.ui.screens.agent.ChatRequest
-import com.masterrlabs.virasatnamma.ui.screens.agent.ChatResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET

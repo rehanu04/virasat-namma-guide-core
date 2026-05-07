@@ -41,6 +41,7 @@ fun HeritageAgentScreen(
         }
     }
 
+    // Flagship Fix: Modifier.imePadding() on the outermost Scaffold to prevent keyboard overlap
     Scaffold(
         modifier = Modifier.fillMaxSize().imePadding(),
         containerColor = Color(0xFFF7F9F5),
@@ -57,7 +58,7 @@ fun HeritageAgentScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Chat Content - Removed white line artifacts by ensuring clean background
+            // Chat Content
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
@@ -75,11 +76,17 @@ fun HeritageAgentScreen(
 
                 if (uiState.hasError) {
                     item {
+                        // Flagship UX: Recovery State
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                            Text("Connection to the past interrupted.", color = Color.Red, fontSize = 12.sp)
-                            TextButton(onClick = { viewModel.retryLast() }) {
-                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
+                            Text("The Historian is pondering deeply (Connection error).", color = Color(0xFF63462D), fontSize = 13.sp)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Button(
+                                onClick = { viewModel.retryLast() },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF63462D)),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text("Retry Connection")
                             }
                         }
@@ -88,17 +95,17 @@ fun HeritageAgentScreen(
             }
 
             // Input Area
-            Surface(color = Color.White, shadowElevation = 8.dp) {
+            Surface(color = Color.White, shadowElevation = 12.dp) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Ask a question...") },
+                        placeholder = { Text("Ask about Namma Bengaluru...") },
                         shape = RoundedCornerShape(24.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF836C54))
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     IconButton(
                         onClick = { 
                             if (inputText.isNotBlank()) {
@@ -125,7 +132,6 @@ fun AgentBubble(message: Message, onStart: (Double, Double) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         horizontalAlignment = if (message.isUser) Alignment.End else Alignment.Start
     ) {
-        // CLEAN BUBBLE UI - No background artifacts
         Surface(
             color = if (message.isUser) Color(0xFF836C54).copy(alpha = 0.15f) else Color.White,
             shape = RoundedCornerShape(
@@ -137,15 +143,14 @@ fun AgentBubble(message: Message, onStart: (Double, Double) -> Unit) {
             shadowElevation = if (message.isUser) 0.dp else 2.dp
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
-                Text(cleanText, color = Color(0xFF63462D), fontSize = 15.sp, lineHeight = 20.sp)
+                Text(cleanText, color = Color(0xFF63462D), fontSize = 15.sp, lineHeight = 22.sp)
                 
                 if (isHampi) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = { onStart(15.3350, 76.4600) },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF63462D)),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Filled.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))

@@ -2,6 +2,8 @@ package com.masterrlabs.virasatnamma.ui.screens.agent
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.masterrlabs.virasatnamma.data.model.ChatRequest
+import com.masterrlabs.virasatnamma.data.model.ChatResponse
 import com.masterrlabs.virasatnamma.data.remote.VirasatApiService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,9 +25,6 @@ data class ChatUiState(
     val hasError: Boolean = false,
     val lastText: String? = null
 )
-
-data class ChatRequest(val message: String)
-data class ChatResponse(val response: String)
 
 @HiltViewModel
 class AgentViewModel @Inject constructor(
@@ -58,7 +57,7 @@ class AgentViewModel @Inject constructor(
     private fun performChat(text: String) {
         viewModelScope.launch {
             try {
-                // 30 second timeout as requested
+                // Production-grade 30s timeout
                 withTimeout(30000) {
                     val response = api.getAiChat(ChatRequest(text))
                     if (response.isSuccessful) {
@@ -78,7 +77,8 @@ class AgentViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                print(e) // Requested logging
+                // Log for bug squashing
+                println("Agent Error: ${e.message}")
                 _uiState.value = _uiState.value.copy(isTyping = false, hasError = true)
             }
         }
