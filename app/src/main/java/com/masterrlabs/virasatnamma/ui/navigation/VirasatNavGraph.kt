@@ -22,7 +22,7 @@ object VirasatRoutes {
     const val PROFILE = "profile/{userName}/{userEmail}/{stampCount}"
     const val WAYFINDER = "wayfinder" // Simplified for now as it's hardcoded to Bangalore Palace
     const val CIPHER_SCANNER = "cipher_scanner"
-    const val VOICE_GUIDE = "voice_guide"
+    const val VOICE_GUIDE = "voice_guide/{siteId}"
     const val HERITAGE_AGENT = "heritage_agent"
     const val SITE_DETAIL = "site_detail/{siteId}"
     const val PASSPORT = "passport/{userName}/{userEmail}"
@@ -31,6 +31,7 @@ object VirasatRoutes {
     fun profileRoute(name: String, email: String, stamps: Int) = "profile/$name/$email/$stamps"
     fun siteDetailRoute(id: String) = "site_detail/$id"
     fun passportRoute(name: String, email: String) = "passport/$name/$email"
+    fun voiceGuideRoute(siteId: String = "none") = "voice_guide/$siteId"
 }
 
 @Composable
@@ -51,7 +52,7 @@ fun VirasatNavGraph(navController: NavHostController) {
         composable(VirasatRoutes.WAYFINDER) {
             WayfinderScreen(
                 onBack = { navController.popBackStack() },
-                onViewDetails = { id -> navController.navigate(VirasatRoutes.VOICE_GUIDE) } // Using VOICE_GUIDE as fallback
+                onViewDetails = { id -> navController.navigate(VirasatRoutes.voiceGuideRoute(id)) }
             )
         }
 
@@ -81,6 +82,12 @@ fun VirasatNavGraph(navController: NavHostController) {
             CipherScannerScreen(userEmail = "", onScanSuccess = { navController.popBackStack() }, onBack = { navController.popBackStack() }) 
         }
 
-        composable(VirasatRoutes.VOICE_GUIDE) { VoiceGuideScreen { navController.popBackStack() } }
+        composable(VirasatRoutes.VOICE_GUIDE) { backEntry ->
+            val siteId = backEntry.arguments?.getString("siteId") ?: "none"
+            VoiceGuideScreen(
+                selectedSiteId = siteId,
+                onBack = { navController.popBackStack() }
+            )
+        }
     }
 }

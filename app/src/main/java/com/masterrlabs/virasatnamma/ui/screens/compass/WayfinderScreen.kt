@@ -62,15 +62,22 @@ fun WayfinderScreen(
     var heading by remember { mutableStateOf(0f) }
     var selectedSite by remember { mutableStateOf<HeritageSite?>(null) }
     
+    // Expanded Database
     val sites = remember {
         listOf(
-            HeritageSite("site_001", "Bangalore Palace", "Royal residence", 12.9988, 77.5921, "", "", "", "Near main gate"),
-            HeritageSite("site_002", "Vidhana Soudha", "Legislative house", 12.9796, 77.5912, "", "", "", "Check north wing"),
-            HeritageSite("site_003", "Tipu Sultan Palace", "Summer residence", 12.9593, 77.5738, "", "", "", "Next to elephant pillar")
+            HeritageSite("site_001", "Bangalore Palace", "Royal residence", 12.9988, 77.5921, "", "", "", ""),
+            HeritageSite("site_002", "Vidhana Soudha", "Legislative house", 12.9796, 77.5912, "", "", "", ""),
+            HeritageSite("site_003", "Tipu Sultan Palace", "Summer residence", 12.9593, 77.5738, "", "", "", ""),
+            HeritageSite("site_004", "Hampi (Virupaksha)", "Ancient temple", 15.3350, 76.4600, "", "", "", ""),
+            HeritageSite("site_005", "Mysore Palace", "Royal heritage", 12.3051, 76.6551, "", "", "", ""),
+            HeritageSite("site_006", "Belur Chennakesava", "Hoysala marvel", 13.1623, 75.8596, "", "", "", ""),
+            HeritageSite("site_007", "Halebidu Hoysaleswara", "Sculptural beauty", 13.2120, 75.9942, "", "", "", ""),
+            HeritageSite("site_008", "Pattadakal", "Chalukya architecture", 15.9490, 75.8164, "", "", "", ""),
+            HeritageSite("site_009", "Gol Gumbaz", "Deccan wonder", 16.8301, 75.7360, "", "", "", ""),
+            HeritageSite("site_010", "Shravanabelagola", "Jain pilgrimage", 12.8573, 76.4819, "", "", "", "")
         )
     }
 
-    // Sensors & Location
     DisposableEffect(Unit) {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
@@ -93,32 +100,10 @@ fun WayfinderScreen(
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000).build()
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                fusedLocationClient.requestLocationUpdates(req, locationCallback, null)
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000).build()
-            fusedLocationClient.requestLocationUpdates(req, locationCallback, null)
-        } else {
-            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose { fusedLocationClient.removeLocationUpdates(locationCallback) }
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Heritage Radar", color = TextPrimary, fontWeight = FontWeight.Bold) },
+                title = { Text("Wayfinder Radar", color = TextPrimary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = AccentGold)
@@ -134,12 +119,12 @@ fun WayfinderScreen(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Align with the North to discover sites", color = TextSecondary, fontSize = 14.sp)
+                Text("Align with North to find Heritage Sites", color = TextSecondary, fontSize = 13.sp)
                 
                 Spacer(modifier = Modifier.height(40.dp))
                 
-                // ── Flagship Radar ──────────────────────────────────────────
-                HeritageRadar(
+                // ── SONAR RADAR ──────────────────────────────────────────────
+                SonarRadar(
                     heading = heading,
                     userLat = currentLat,
                     userLon = currentLon,
@@ -147,21 +132,54 @@ fun WayfinderScreen(
                     onSiteClick = { selectedSite = it }
                 )
                 
-                Spacer(modifier = Modifier.height(40.dp))
+                Spacer(modifier = Modifier.height(48.dp))
                 
-                // ── Info Panel (Dynamic Site/Current status) ────────────────
-                SelectedSitePanel(
-                    site = selectedSite,
-                    onClear = { selectedSite = null },
-                    onNavigate = { site -> onViewDetails(site.id) }
-                )
+                // Info Card
+                selectedSite?.let { site ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = NavyCard),
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, AccentGold.copy(alpha = 0.5f))
+                    ) {
+                        Column(modifier = Modifier.padding(24.dp)) {
+                            Text(site.name, style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
+                            Text(site.description, color = TextSecondary, fontSize = 14.sp)
+                            
+                            Spacer(modifier = Modifier.height(24.dp))
+                            
+                            Button(
+                                onClick = { onViewDetails(site.id) },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Terracotta, contentColor = Color.White),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Deep Dive into History", fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(Icons.Default.ChevronRight, contentDescription = null)
+                            }
+                        }
+                    }
+                } ?: run {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = NavyCard.copy(alpha = 0.4f)),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Explore, contentDescription = null, tint = AccentGold.copy(alpha = 0.5f))
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text("Tap a blip to start your deep dive", color = TextSecondary, fontSize = 14.sp)
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun HeritageRadar(
+fun SonarRadar(
     heading: Float,
     userLat: Double,
     userLon: Double,
@@ -176,19 +194,13 @@ fun HeritageRadar(
         animationSpec = infiniteRepeatable(tween(2500, easing = LinearEasing))
     )
     val sonarAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.8f,
+        initialValue = 0.6f,
         targetValue = 0f,
         animationSpec = infiniteRepeatable(tween(2500, easing = LinearEasing))
     )
     
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse)
-    )
-
     val maxDistance = remember(sites, userLat, userLon) {
-        sites.maxOfOrNull { calculateDistance(userLat, userLon, it.latitude, it.longitude) } ?: 5.0
+        sites.maxOfOrNull { calculateDistance(userLat, userLon, it.latitude, it.longitude) } ?: 500.0
     }
 
     Box(modifier = Modifier.size(320.dp)) {
@@ -201,20 +213,19 @@ fun HeritageRadar(
                     val center = Offset(size.width.toFloat() / 2f, size.height.toFloat() / 2f)
                     val radarRadius = size.width.toFloat() / 2f
                     
-                    sites.forEach { site ->
+                    sites.forEachIndexed { index, site ->
                         val bearing = calculateBearing(userLat, userLon, site.latitude, site.longitude)
+                        val angle = (bearing - heading + 360) % 360
+                        
                         val dist = calculateDistance(userLat, userLon, site.latitude, site.longitude)
+                        val normalizedDist = (dist / maxDistance).coerceAtMost(0.9) * radarRadius
                         
-                        // Angle relative to heading
-                        val relativeAngle = bearing - heading
-                        val normalizedDist = (dist / maxDistance).coerceAtMost(1.0) * radarRadius
+                        val blipX = center.x + normalizedDist.toFloat() * sin(Math.toRadians(angle.toDouble())).toFloat()
+                        val blipY = center.y - normalizedDist.toFloat() * cos(Math.toRadians(angle.toDouble())).toFloat()
                         
-                        val blipX = center.x + normalizedDist.toFloat() * sin(Math.toRadians(relativeAngle.toDouble())).toFloat()
-                        val blipY = center.y - normalizedDist.toFloat() * cos(Math.toRadians(relativeAngle.toDouble())).toFloat()
-                        
-                        // Hitbox: 48dp as requested
-                        val touchRadius = 48.dp.toPx() 
-                        if (sqrt((tapOffset.x - blipX).pow(2) + (tapOffset.y - blipY).pow(2)) < touchRadius) {
+                        // Hitbox: 48dp
+                        val hitboxPx = 48.dp.toPx()
+                        if (sqrt((tapOffset.x - blipX).pow(2) + (tapOffset.y - blipY).pow(2)) < hitboxPx / 2) {
                             onSiteClick(site)
                         }
                     }
@@ -224,131 +235,52 @@ fun HeritageRadar(
             val center = Offset(size.width / 2f, size.height / 2f)
             val radarRadius = size.width / 2f
 
-            // Sonar Sweep
+            // Sonar Effect
             drawCircle(
                 color = AccentGold.copy(alpha = sonarAlpha),
                 radius = radarRadius * sonarRadius,
                 center = center,
-                style = Stroke(width = 3.dp.toPx())
+                style = Stroke(width = 2.dp.toPx())
             )
 
-            // Rotation Pivot: Exact center fixed
-            rotate(degrees = -heading, pivot = center) {
-                // High-Contrast Rings
-                for (i in 1..3) {
-                    drawCircle(
-                        color = AccentGold.copy(alpha = 0.3f),
-                        radius = radarRadius * (i / 3f),
-                        center = center,
-                        style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(15f, 15f)))
-                    )
-                }
+            // High-Contrast Rings
+            for (i in 1..4) {
+                drawCircle(
+                    color = AccentGold.copy(alpha = 0.15f),
+                    radius = radarRadius * (i / 4f),
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(15f, 15f)))
+                )
+            }
 
-                // Precision Blips
+            // Scatter sites 360 degrees
+            rotate(degrees = -heading, pivot = center) {
                 sites.forEach { site ->
                     val bearing = calculateBearing(userLat, userLon, site.latitude, site.longitude)
                     val dist = calculateDistance(userLat, userLon, site.latitude, site.longitude)
-                    val normalizedDist = (dist / maxDistance).coerceAtMost(1.0) * radarRadius
+                    
+                    // Normalize to 90% of radius to prevent overflow
+                    val normalizedDist = (dist / maxDistance).coerceAtMost(0.9) * radarRadius
                     
                     val blipX = center.x + normalizedDist.toFloat() * sin(Math.toRadians(bearing)).toFloat()
                     val blipY = center.y - normalizedDist.toFloat() * cos(Math.toRadians(bearing)).toFloat()
 
                     drawCircle(
-                        color = AccentGold.copy(alpha = pulseAlpha),
-                        radius = 10.dp.toPx(),
+                        color = AccentGold.copy(alpha = 0.8f),
+                        radius = 6.dp.toPx(),
                         center = Offset(blipX, blipY)
                     )
                     drawCircle(
                         color = Color.White,
-                        radius = 4.dp.toPx(),
+                        radius = 2.5.dp.toPx(),
                         center = Offset(blipX, blipY)
                     )
                 }
             }
 
-            // Current Position: Pulsing Blue Dot
-            drawCircle(
-                color = Color(0xFF2196F3).copy(alpha = pulseAlpha),
-                radius = 14.dp.toPx(),
-                center = center
-            )
-            drawCircle(
-                color = Color.White,
-                radius = 5.dp.toPx(),
-                center = center
-            )
-            
-            // Heading Marker
-            val arrowPath = Path().apply {
-                moveTo(center.x, center.y - 18.dp.toPx())
-                lineTo(center.x - 7.dp.toPx(), center.y - 10.dp.toPx())
-                lineTo(center.x + 7.dp.toPx(), center.y - 10.dp.toPx())
-                close()
-            }
-            drawPath(path = arrowPath, color = Color(0xFF2196F3))
-        }
-    }
-}
-
-@Composable
-fun SelectedSitePanel(
-    site: HeritageSite?,
-    onClear: () -> Unit,
-    onNavigate: (HeritageSite) -> Unit
-) {
-    if (site != null) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = NavyCard),
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(2.dp, Terracotta),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(site.name, style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
-                        Text("Heritage Site Locked", color = AccentGold, fontSize = 12.sp)
-                    }
-                    IconButton(onClick = onClear) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = AccentGold)
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = AccentGold, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Approx. 1.4km away (Road)", color = TextSecondary, fontSize = 14.sp)
-                }
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Button(
-                    onClick = { onNavigate(site) },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Terracotta, contentColor = Color.White),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Deep Dive into History", fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(Icons.Default.ChevronRight, contentDescription = null)
-                }
-            }
-        }
-    } else {
-        // Idle State
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = NavyCard.copy(alpha = 0.5f)),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Explore, contentDescription = null, tint = AccentGold.copy(alpha = 0.5f))
-                Spacer(modifier = Modifier.width(16.dp))
-                Text("Tap a golden blip to reveal heritage data", color = TextSecondary, fontSize = 14.sp)
-            }
+            // Center Marker
+            drawCircle(color = Color(0xFF2196F3).copy(alpha = 0.3f), radius = 12.dp.toPx(), center = center)
+            drawCircle(color = Color.White, radius = 4.dp.toPx(), center = center)
         }
     }
 }
@@ -366,6 +298,5 @@ private fun calculateBearing(lat1: Double, lon1: Double, lat2: Double, lon2: Dou
     val dLon = Math.toRadians(lon2 - lon1)
     val y = sin(dLon) * cos(Math.toRadians(lat2))
     val x = cos(Math.toRadians(lat1)) * sin(Math.toRadians(lat2)) - sin(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * cos(dLon)
-    var bearing = Math.toDegrees(atan2(y, x))
-    return (bearing + 360) % 360
+    return (Math.toDegrees(atan2(y, x)) + 360) % 360
 }

@@ -14,69 +14,73 @@ class VirasatRepository @Inject constructor(private val api: VirasatApiService) 
         data class Error(val message: String) : Result<Nothing>()
     }
 
+    /**
+     * Unlocks a heritage site and adds it to the user's digital passport.
+     */
     suspend fun unlockSite(userEmail: String, siteId: String): Result<String> = try {
         val request = UnlockRequest(userEmail = userEmail, siteId = siteId)
         val res = api.unlockSite(request)
         if (res.isSuccessful) {
-            Result.Success(res.body()?.message ?: "Site unlocked!")
+            Result.Success(res.body()?.message ?: "Site unlocked and stamp added!")
         } else {
-            Result.Error("Failed to unlock site.")
+            Result.Error("Failed to unlock site. Archives currently busy.")
         }
     } catch (e: Exception) {
-        Result.Error(e.message ?: "Network error.")
+        Result.Error(e.message ?: "Network error. Please check your connection.")
     }
 
+    /**
+     * Fetches the full list of heritage sites from the flagship explorer database.
+     */
     suspend fun getHeritageSites(): Result<List<HeritageSite>> = try {
         val res = api.getHeritageSites()
         if (res.isSuccessful) {
             Result.Success(res.body()?.sites ?: emptyList())
         } else {
-            Result.Error("Failed to fetch sites.")
+            Result.Error("Could not retrieve historical database.")
         }
     } catch (e: Exception) {
         Result.Error(e.message ?: "Network error.")
     }
 
+    /**
+     * Retrieves AI-generated insights about a specific site for the Home Hub.
+     */
     suspend fun getAiInsight(siteName: String): Result<String> = try {
         val res = api.getInsight(InsightRequest(siteName))
         if (res.isSuccessful) {
-            Result.Success(res.body()?.insight ?: "No insight available.")
+            Result.Success(res.body()?.insight ?: "No new insights found today.")
         } else {
-            Result.Error("Failed to fetch insight.")
+            Result.Error("Historian is pondering elsewhere.")
         }
     } catch (e: Exception) {
         Result.Error(e.message ?: "Network error.")
     }
 
+    /**
+     * Fetches the collection of stamps in the user's passport.
+     */
     suspend fun getStamps(userEmail: String): Result<List<PassportStamp>> = try {
         val res = api.getStamps(userEmail)
         if (res.isSuccessful) {
             Result.Success(res.body()?.stamps ?: emptyList())
         } else {
-            Result.Error("Failed to fetch stamps.")
+            Result.Error("Passport records unreachable.")
         }
     } catch (e: Exception) {
         Result.Error(e.message ?: "Network error.")
     }
 
+    /**
+     * Calculates the road-distance estimate using the backend routing engine.
+     */
     suspend fun getRoadDistance(originLat: Double, originLon: Double, destLat: Double, destLon: Double): Result<Double> = try {
         val req = RouteRequest(originLat, originLon, destLat, destLon)
         val res = api.getRoadDistance(req)
         if (res.isSuccessful) {
             Result.Success(res.body()?.roadDistance ?: 0.0)
         } else {
-            Result.Error("Routing failed.")
-        }
-    } catch (e: Exception) {
-        Result.Error(e.message ?: "Network error.")
-    }
-
-    suspend fun getHiddenSites(lat: Double, lon: Double): Result<List<HeritageSite>> = try {
-        val res = api.getHiddenSites(lat, lon)
-        if (res.isSuccessful) {
-            Result.Success(res.body()?.sites ?: emptyList())
-        } else {
-            Result.Error("Discovery failed.")
+            Result.Error("Routing engine offline.")
         }
     } catch (e: Exception) {
         Result.Error(e.message ?: "Network error.")
