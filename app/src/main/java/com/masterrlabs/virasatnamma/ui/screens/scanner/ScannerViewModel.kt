@@ -37,6 +37,13 @@ class ScannerViewModel @Inject constructor(
             "BNG_PALACE_001" -> "site_001"
             "BNG_SOUDHA_002" -> "site_002"
             "BNG_TIPU_003"   -> "site_003"
+            "HMP_RUINS_004"   -> "site_004"
+            "BLR_CHEN_005"   -> "site_005"
+            "MYS_PAL_006"    -> "site_006"
+            "HLB_TEM_007"    -> "site_007"
+            "PAT_TEM_008"    -> "site_008"
+            "BIJ_GOL_009"    -> "site_009"
+            "SHR_BAH_010"    -> "site_010"
             else -> null
         }
 

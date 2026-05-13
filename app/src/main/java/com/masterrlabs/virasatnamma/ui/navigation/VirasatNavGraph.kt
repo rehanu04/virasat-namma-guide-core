@@ -1,17 +1,23 @@
 package com.masterrlabs.virasatnamma.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.masterrlabs.virasatnamma.ui.screens.agent.HeritageAgentScreen
+import com.masterrlabs.virasatnamma.ui.screens.agent.HeritageAgentViewModel
 import com.masterrlabs.virasatnamma.ui.screens.audio.EchoChamberScreen
 import com.masterrlabs.virasatnamma.ui.screens.audio.VoiceGuideScreen
 import com.masterrlabs.virasatnamma.ui.screens.compass.WayfinderScreen
 import com.masterrlabs.virasatnamma.ui.screens.home.HomeHubScreen
 import com.masterrlabs.virasatnamma.ui.screens.login.LoginScreen
+import com.masterrlabs.virasatnamma.ui.screens.login.AuthViewModel
 import com.masterrlabs.virasatnamma.ui.screens.passport.PassportScreen
 import com.masterrlabs.virasatnamma.ui.screens.profile.ProfileScreen
 import com.masterrlabs.virasatnamma.ui.screens.scanner.CipherScannerScreen
@@ -38,9 +44,16 @@ object VirasatRoutes {
 fun VirasatNavGraph(navController: NavHostController) {
     NavHost(navController = navController, startDestination = VirasatRoutes.LOGIN) {
         composable(VirasatRoutes.LOGIN) {
-            LoginScreen { name, email -> 
-                navController.navigate(VirasatRoutes.homeRoute(name, email)) { popUpTo(VirasatRoutes.LOGIN) { inclusive = true } } 
-            }
+            val authViewModel: AuthViewModel = hiltViewModel()
+            LoginScreen(
+                onLoginSuccess = { name, email -> 
+                    authViewModel.saveUser(name, email)
+                    navController.navigate(VirasatRoutes.homeRoute(name, email)) { 
+                        popUpTo(VirasatRoutes.LOGIN) { inclusive = true } 
+                    } 
+                },
+                onNavigateToSignup = { /* Optional: Navigate to signup if implemented */ }
+            )
         }
 
         composable(VirasatRoutes.HOME) { backEntry ->
@@ -57,11 +70,21 @@ fun VirasatNavGraph(navController: NavHostController) {
         }
 
         composable(VirasatRoutes.HERITAGE_AGENT) {
-            HeritageAgentScreen(
-                onBack = { navController.popBackStack() },
-                onStartExpedition = { _, _ ->
-                    navController.navigate(VirasatRoutes.WAYFINDER)
+            val viewModel: HeritageAgentViewModel = hiltViewModel()
+            val uiState by viewModel.uiState.collectAsState()
+            
+            LaunchedEffect(viewModel.navigationEvent) {
+                viewModel.navigationEvent.collect { siteId ->
+                    navController.navigate(VirasatRoutes.voiceGuideRoute(siteId))
                 }
+            }
+
+            HeritageAgentScreen(
+                messages = uiState.messages,
+                isTyping = uiState.isTyping,
+                onSendMessage = { viewModel.sendMessage(it) },
+                onNavigateToSite = { id -> navController.navigate(VirasatRoutes.voiceGuideRoute(id)) },
+                onBack = { navController.popBackStack() }
             )
         }
 

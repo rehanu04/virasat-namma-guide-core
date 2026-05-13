@@ -22,7 +22,7 @@ import javax.inject.Singleton
 object NetworkModule {
 
     // Change to your Render.com deployed URL for production.
-    private const val BASE_URL = "https://virasat-namma-backend.onrender.com/"
+    private const val BASE_URL = "https://virasat-namma-guide-backend.onrender.com/"
 
     @Provides
     @Singleton

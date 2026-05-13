@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,141 +18,148 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masterrlabs.virasatnamma.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HeritageAgentScreen(
-    onBack: () -> Unit,
-    onStartExpedition: (lat: Double, lon: Double) -> Unit,
-    viewModel: AgentViewModel = hiltViewModel()
+    messages: List<Message>,
+    isTyping: Boolean,
+    onSendMessage: (String) -> Unit,
+    onNavigateToSite: (String) -> Unit,
+    onBack: () -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var inputText by remember { mutableStateOf("") }
+    var textState by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
-    LaunchedEffect(uiState.messages.size) {
-        if (uiState.messages.isNotEmpty()) {
-            listState.animateScrollToItem(uiState.messages.size - 1)
+    // Auto-scroll to bottom
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.size - 1)
         }
     }
 
-    // Flagship Fix: Modifier.imePadding() on the outermost Scaffold to prevent keyboard overlap
     Scaffold(
-        modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = Color(0xFFF7F9F5),
         topBar = {
             TopAppBar(
-                title = { Text("Virasat Historian", fontWeight = FontWeight.Bold, color = Color(0xFF63462D)) },
+                title = { Text("AI Historian", color = TextPrimary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF63462D))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AccentGold)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = NavyDeep)
             )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Chat Content
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(vertical = 16.dp)
+        },
+        containerColor = NavyDeep,
+        bottomBar = {
+            Surface(
+                color = NavyCard,
+                tonalElevation = 8.dp,
+                modifier = Modifier.imePadding() // CRITICAL: Keyboard Awareness
             ) {
-                items(uiState.messages) { msg ->
-                    AgentBubble(msg, onStartExpedition)
-                }
-                
-                if (uiState.isTyping) {
-                    item {
-                        Text("The Historian is consulting the scrolls...", style = MaterialTheme.typography.labelSmall, color = Color.Gray, modifier = Modifier.padding(8.dp))
+                Column {
+                    if (isTyping) {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth().height(2.dp),
+                            color = AccentGold,
+                            trackColor = NavyDeep
+                        )
                     }
-                }
-
-                if (uiState.hasError) {
-                    item {
-                        // Flagship UX: Recovery State
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                            Text("The Historian is pondering deeply (Connection error).", color = Color(0xFF63462D), fontSize = 13.sp)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = { viewModel.retryLast() },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF63462D)),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Retry Connection")
-                            }
+                    Row(
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextField(
+                            value = textState,
+                            onValueChange = { textState = it },
+                            modifier = Modifier.weight(1f),
+                            placeholder = { Text("Ask about Karnataka's legends...", color = TextSecondary) },
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = NavyDeep,
+                                unfocusedContainerColor = NavyDeep,
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                cursorColor = AccentGold
+                            ),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        FloatingActionButton(
+                            onClick = {
+                                if (textState.isNotBlank()) {
+                                    onSendMessage(textState)
+                                    textState = ""
+                                }
+                            },
+                            containerColor = Terracotta,
+                            contentColor = Color.White,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
                         }
                     }
                 }
             }
-
-            // Input Area
-            Surface(color = Color.White, shadowElevation = 12.dp) {
-                Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = inputText,
-                        onValueChange = { inputText = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text("Ask about Namma Bengaluru...") },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF836C54))
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    IconButton(
-                        onClick = { 
-                            if (inputText.isNotBlank()) {
-                                viewModel.sendMessage(inputText)
-                                inputText = ""
-                            }
-                        },
-                        modifier = Modifier.background(Color(0xFF63462D), CircleShape)
-                    ) {
-                        Icon(Icons.Filled.AutoAwesome, contentDescription = "Send", tint = Color.White)
-                    }
-                }
+        }
+    ) { padding ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            items(messages) { message ->
+                AgentBubble(
+                    message = message,
+                    onDeepDive = { onNavigateToSite(it) }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
             }
         }
     }
 }
 
 @Composable
-fun AgentBubble(message: Message, onStart: (Double, Double) -> Unit) {
-    val isHampi = message.content.contains("[NAVIGATE:HAMPI]", ignoreCase = true)
-    val cleanText = message.content.replace("[NAVIGATE:HAMPI]", "").trim()
-
+fun AgentBubble(message: Message, onDeepDive: (String) -> Unit) {
+    val isUser = message.isUser
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        horizontalAlignment = if (message.isUser) Alignment.End else Alignment.Start
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
     ) {
         Surface(
-            color = if (message.isUser) Color(0xFF836C54).copy(alpha = 0.15f) else Color.White,
+            color = if (isUser) Terracotta else NavyCard,
             shape = RoundedCornerShape(
-                topStart = 20.dp, 
-                topEnd = 20.dp, 
-                bottomStart = if (message.isUser) 20.dp else 4.dp, 
-                bottomEnd = if (message.isUser) 4.dp else 20.dp
-            ),
-            shadowElevation = if (message.isUser) 0.dp else 2.dp
+                topStart = 16.dp,
+                topEnd = 16.dp,
+                bottomStart = if (isUser) 16.dp else 4.dp,
+                bottomEnd = if (isUser) 4.dp else 16.dp
+            )
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                Text(cleanText, color = Color(0xFF63462D), fontSize = 15.sp, lineHeight = 22.sp)
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = message.content,
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                )
                 
-                if (isHampi) {
+                // Navigation Action Button (Directive 3)
+                message.navigationSiteId?.let { siteId ->
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
-                        onClick = { onStart(15.3350, 76.4600) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF63462D)),
-                        shape = RoundedCornerShape(12.dp)
+                        onClick = { onDeepDive(siteId) },
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentGold),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp)
                     ) {
-                        Icon(Icons.Filled.Navigation, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("🧭 Start Expedition to Hampi", fontSize = 12.sp)
+                        Text("Deep Dive: History", color = NavyDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = NavyDeep, modifier = Modifier.size(16.dp))
                     }
                 }
             }

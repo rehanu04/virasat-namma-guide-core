@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.*
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,25 +102,43 @@ fun CipherScannerScreen(
             if (uiState.successMessage != null) {
                 AlertDialog(
                     onDismissRequest = { viewModel.dismissSuccess() },
-                    icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = TealBright, modifier = Modifier.size(48.dp)) },
-                    title = { Text("🔓 Heritage Secret Unlocked!", textAlign = TextAlign.Center, fontWeight = FontWeight.Bold) },
+                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentGold, modifier = Modifier.size(64.dp)) },
+                    title = { 
+                        Text(
+                            "Heritage Secret Unlocked!", 
+                            textAlign = TextAlign.Center, 
+                            fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = AccentGold
+                        ) 
+                    },
                     text = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(uiState.successMessage ?: "Stamp added to your passport.")
+                            Text(
+                                uiState.successMessage ?: "Stamp added to your passport.",
+                                textAlign = TextAlign.Center,
+                                color = Color.White
+                            )
                             if (uiState.hiddenFact != null) {
-                                Spacer(modifier = Modifier.height(20.dp))
+                                Spacer(modifier = Modifier.height(24.dp))
                                 Surface(
-                                    color = AccentGold.copy(alpha = 0.1f),
-                                    shape = RoundedCornerShape(12.dp)
+                                    color = Terracotta.copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(16.dp),
+                                    border = BorderStroke(1.dp, Terracotta.copy(alpha = 0.5f))
                                 ) {
-                                    Column(modifier = Modifier.padding(16.dp)) {
+                                    Column(modifier = Modifier.padding(20.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentGold, modifier = Modifier.size(16.dp))
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text("Did you know?", color = AccentGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentGold, modifier = Modifier.size(18.dp))
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            Text("HISTORIAN'S INSIGHT", color = AccentGold, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                                         }
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(uiState.hiddenFact ?: "", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        Text(
+                                            uiState.hiddenFact ?: "", 
+                                            style = MaterialTheme.typography.bodyLarge, 
+                                            color = TextPrimary,
+                                            lineHeight = 24.sp
+                                        )
                                     }
                                 }
                             }
@@ -128,14 +147,17 @@ fun CipherScannerScreen(
                     confirmButton = {
                         Button(
                             onClick = { viewModel.dismissSuccess(); onScanSuccess() },
-                            colors = ButtonDefaults.buttonColors(containerColor = TealBright)
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Terracotta),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Continue Journey")
+                            Text("Continue Journey", fontWeight = FontWeight.Bold)
                         }
                     },
                     containerColor = NavyCard,
-                    titleContentColor = TextPrimary,
-                    textContentColor = TextSecondary
+                    titleContentColor = AccentGold,
+                    textContentColor = TextSecondary,
+                    shape = RoundedCornerShape(28.dp)
                 )
             }
         }
